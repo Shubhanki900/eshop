@@ -1,0 +1,29 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "tittle": "Product Service API",
+    "description": "Automatically generated Swagger docs",
+    "version": "1.0.0",
+    "title": "REST API"
+  },
+  "host": "localhost:6002",
+  "basePath": "/product/api",
+  "schemes": [
+    "http"
+  ],
+  "paths": {
+    "/get-categories": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Activate Your Eshop Account</title>
+        <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="format-detection" content="date=no" />
+        <meta name="format-detection" content="address=no" />
+        <meta name="format-detection" content="email=no" />
+        <style type="text/css">
+            body{
+                margin: 0;
+                padding: 0;
+                min-width: 100%;
+                font-family: Arial, sans-serif;
+                font-size: 16px;
+                line-height: 1.5;
+                background-color: #fafafa;
+                color: #222222;
+            }
+            a{
+                color: #0070f3;
+                text-decoration: none;
+            }
+            a:hover{
+                text-decoration: underline;
+            }
+            h1{
+                font-size: 24px;
+                font-weight: 700;
+                line-height: 1.25;
+                margin-top: 0;
+                margin-bottom: 15px;
+                text-align: center;
+            }
+            p{
+                margin-top: 0;
+                margin-bottom: 24px;
+            }
+            table td{
+                vertical-align: top;
+            }
+            .email-wrapper{
+                max-width: 600px;
+                margin: 0 auto;
+            }
+            .email-header{
+                background-color: #0070f3;
+                padding: 24px;
+                color: #ffffff;
+            }
+            .email-body{
+                padding: 24px;
+                background-color: #ffffff;
+            }
+            .email-footer{
+                background-color: #f6f6f6;
+                padding: 24px;
+                font-size: 12px;
+                color: #666666;
+            }
+            .activation-code{
+                font-size: 24px;
+                font-weight: 700;
+                text-align: center;
+                color: #0070f3;
+                background-color: #f0f8ff;
+                padding: 16px;
+                border-radius: 4px;
+                margin: 24px 0;
+                letter-spacing: 2px;
+            }
+            .welcome-message{
+                background-color: #f8fff9;
+                border: 1px solid #d4edda;
+                border-radius: 4px;
+                padding: 16px;
+                margin: 24px 0;
+                color: #155724;
+            }
+            .company-info {
+                font-size: 11px;
+                color: #999999;
+                margin-top: 20px;
+                text-align: center;
+            }
+            @media screen and (max-width: 600px) {
+                .email-wrapper {
+                    width: 100% !important;
+                }
+                .email-header, .email-body, .email-footer {
+                    padding: 16px !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="email-wrapper">
+            <div class="email-header">
+                <h1>Welcome to Eshop!</h1>
+            </div>
+            <div class="email-body">
+                <p>Hello <%= name %>,</p>
+                <div class="welcome-message">
+                    🎉 <strong>Welcome to Eshop!</strong> We're excited to have you join our community.
+                </div>
+                <p>
+                    To complete your account registration and start shopping, please verify your email address using the activation code below:
+                </p>
+                <div class="activation-code"><%= otp %></div>
+                <p>
+                    Please enter this code on the account verification page within the next 15 minutes to activate your account.
+                </p>
+                <p>
+                    <strong>What happens after activation?</strong>
+                </p>
+                <p>
+                    • Access to exclusive deals and offers<br>
+                    • Personalized shopping recommendations<br>
+                    • Fast and secure checkout process<br>
+                    • Order tracking and history
+                </p>
+                <p>
+                    If you did not create an account with Eshop, please ignore this email.
+                </p>
+                <p>
+                    For your security, this activation code will expire in 15 minutes.
+                </p>
+                <p>
+                    Welcome aboard and happy shopping!
+                </p>
+            </div>
+            <div class="email-footer">
+                <p>
+                    If you have any questions or need assistance, please contact us at
+                    <a href="mailto:support@eshop.com">support@eshop.com</a>
+                </p>
+                
+                <div class="company-info">
+                    <p>
+                        This email was sent by Eshop<br>
+                        Ishan Enterprise<br>
+                        Sriganganagar, Rajasthan 335001<br>
+                        India
+                    </p>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

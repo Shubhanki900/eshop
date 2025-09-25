@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model images {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  file_id    String
+  url        String
+  userId     String?   @db.ObjectId
+  shopId     String?   @db.ObjectId
+  productsId String?   @db.ObjectId
+  users      users?    @relation(fields: [userId], references: [id])
+  shops      shops?    @relation("ShopAvatar")
+  products   products? @relation(fields: [productsId], references: [id])
+}
+
+model users {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String         @unique
+  password      String
+  stripeId      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  following     String[]       @default([])
+  images        images[]       // One-to-many relation (user can have multiple images)
+  shopReviews   shopReviews[]  // One-to-many relation (user can have multiple shop reviews)
+  userAnalytics userAnalytics? // One-to-one relation with user analytics
+  orders        orders[]       // One-to-many relation (user can have multiple orders)
+}
+
+model userAnalytics {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @unique @db.ObjectId
+  user        users    @relation(fields: [userId], references: [id])
+  lastVisited DateTime @default(now())
+  actions     Json[]   @default([]) // Array of user actions for analytics
+  country     String?
+  city        String?
+  device      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model productAnalytics {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  productId    String   @unique @db.ObjectId
+  product      products @relation(fields: [productId], references: [id])
+  shopId       String?  @db.ObjectId
+  views        Int      @default(0)
+  cartAdds     Int      @default(0)
+  wishListAdds Int      @default(0)
+  purchases    Int      @default(0)
+  lastViewedAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model shopReviews {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      users    @relation(fields: [userId], references: [id])
+  rating    Float
+  reviews   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  shopsId   String?  @db.ObjectId
+  shops     shops?   @relation(fields: [shopsId], references: [id])
+}
+
+model shops {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  bio           String?
+  category      String
+  imagesId      String?       @unique @db.ObjectId  // Made unique for one-to-one relation
+  avatar        images?       @relation("ShopAvatar", fields: [imagesId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  coverBanner   String?
+  address       String
+  opening_hours String?
+  website       String?
+  socialLinks   Json[]        @default([])
+  ratings       Float         @default(0)
+  followers     Int           @default(0)  // Added followers field
+  reviews       shopReviews[]
+  products      products[]    // Added missing relation to products
+  orders        orders[]      // Added relation to orders
+  sellerId      String        @unique @db.ObjectId
+  sellers       sellers       @relation(fields: [sellerId], references: [id])
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model sellers {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  phone_number String?  // Made optional since not used in registration
+  country      String?  // Made optional since not used in registration
+  password     String
+  stripeId     String?
+  shop         shops?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model site_config {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  categories     String[]
+  subCategories  Json
+}
+
+model discount_codes {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  public_name   String
+  discountType  String
+  discountValue Float
+  discountCode  String   @unique
+  sellerId      String   @db.ObjectId
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum productStatus {
+  Active
+  Pending
+  Draft
+}
+
+enum orderStatus {
+  Pending
+  Processing
+  Shipped
+  Delivered
+  Cancelled
+  Refunded
+}
+
+model products {
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
+  title                 String
+  short_description     String
+  detailed_description  String
+  warranty              String
+  cashOnDelivery        String            // 'yes' or 'no'
+  slug                  String            @unique
+  shopId                String            @db.ObjectId
+  tags                  String[]
+  brand                 String?
+  video_url             String?
+  category              String
+  subCategory           String
+  colors                Json[]
+  sizes                 Json[]
+  discount_codes        String[]
+  stock                 Int
+  sale_price            Float
+  regular_price         Float
+  custom_properties     Json
+  custom_specifications Json
+  isDeleted             Boolean           @default(false)
+  deletedAt             DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  totalSales            Int               @default(0)
+  starting_date         DateTime?
+  ending_date           DateTime?
+  images                images[]
+  shop                  shops             @relation(fields: [shopId], references: [id])
+  productAnalytics      productAnalytics? // One-to-one relation with product analytics
+  orderItems            orderItems[]      // Added relation to order items
+}
+
+// Added orders model to support the topShops query
+model orders {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String      @db.ObjectId
+  shopId      String      @db.ObjectId
+  total       Float       // Total amount of the order
+  subtotal    Float?      // Subtotal before taxes/shipping
+  tax         Float?      // Tax amount
+  shipping    Float?      // Shipping cost
+  discount    Float?      // Discount applied
+  status      orderStatus @default(Pending)
+  paymentId   String?     // Payment gateway transaction ID
+  trackingId  String?     // Shipping tracking ID
+  notes       String?     // Special instructions or notes
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  // Relations
+  user        users       @relation(fields: [userId], references: [id])
+  shop        shops       @relation(fields: [shopId], references: [id])
+  orderItems  orderItems[] // One-to-many relation with order items
+}
+
+// Added order items model to track individual products in orders
+model orderItems {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  orderId   String   @db.ObjectId
+  productId String   @db.ObjectId
+  quantity  Int
+  price     Float    // Price at the time of purchase
+  total     Float    // quantity * price
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  order     orders   @relation(fields: [orderId], references: [id])
+  product   products @relation(fields: [productId], references: [id])
+}
